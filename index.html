@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>생성형 AI 퀴즈</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #1f2937;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --danger: #f85149;
+    --warning: #e3b341;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --correct: #1a4731;
+    --correct-border: #3fb950;
+    --wrong: #3d1c1c;
+    --wrong-border: #f85149;
+    --selected: #1a2d4d;
+    --selected-border: #58a6ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+  }
+
+  /* ── SCREEN SYSTEM ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── HOME SCREEN ── */
+  #homeScreen {
+    background: radial-gradient(ellipse at 20% 50%, #0d2137 0%, var(--bg) 60%);
+    padding: 24px 20px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  .home-header {
+    width: 100%;
+    max-width: 500px;
+    padding: 32px 0 20px;
+    text-align: center;
+  }
+
+  .home-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #1a2d4d, #0d2137);
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .home-title {
+    font-size: clamp(26px, 7vw, 38px);
+    font-weight: 700;
+    background: linear-gradient(135deg, #e6edf3 0%, #58a6ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .home-sub {
+    color: var(--text2);
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Settings Card */
+  .settings-card {
+    width: 100%;
+    max-width: 500px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 12px 0;
+  }
+
+  .settings-title {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .settings-title::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  /* Toggle Row */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-label { font-size: 14px; color: var(--text); }
+  .toggle-desc { font-size: 11px; color: var(--text3); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+
+  .toggle-switch {
+    position: relative;
+    width: 44px; height: 24px;
+    flex-shrink: 0;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; inset: 0;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    left: 3px; top: 50%;
+    transform: translateY(-50%);
+    width: 16px; height: 16px;
+    background: var(--text3);
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+  .toggle-switch input:checked + .toggle-slider { background: #1a2d4d; border-color: var(--accent); }
+  .toggle-switch input:checked + .toggle-slider::before { transform: translate(20px, -50%); background: var(--accent); }
+
+  /* Subject Selector */
+  .subject-selector {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 0 4px;
+  }
+  .subject-selector.visible { display: flex; }
+
+  .subject-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: 0.2s;
+  }
+  .subject-btn.selected {
+    background: var(--selected);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Start Button */
+  .start-btn {
+    width: 100%;
+    max-width: 500px;
+    padding: 16px;
+    background: linear-gradient(135deg, #1a4d8a, #1a2d4d);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    margin: 8px 0;
+    transition: 0.2s;
+    letter-spacing: 1px;
+  }
+  .start-btn:active { transform: scale(0.98); opacity: 0.9; }
+
+  /* Stats Row */
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 500px;
+    margin-top: 4px;
+  }
+  .stat-box {
+    flex: 1;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-label { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* ── QUIZ SCREEN ── */
+  #quizScreen {
+    background: var(--bg);
+    padding: 0;
+  }
+
+  .quiz-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .quiz-home-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: 0.2s;
+  }
+  .quiz-home-btn:active { background: var(--bg3); }
+
+  .quiz-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .quiz-chapter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--selected);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* Progress Bar */
+  .progress-wrap {
+    height: 3px;
+    background: var(--border);
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #79c0ff);
+    transition: width 0.4s ease;
+  }
+
+  /* Question Area */
+  .question-area {
+    padding: 24px 20px 16px;
+    flex: 1;
+  }
+
+  .question-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-size: clamp(15px, 4vw, 17px);
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 24px;
+    white-space: pre-wrap;
+  }
+
+  /* Options */
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 100px;
+  }
+
+  .option-btn {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: left;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .option-btn:active { transform: scale(0.99); }
+
+  .option-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text3);
+    min-width: 20px;
+    margin-top: 1px;
+  }
+
+  .option-btn.selected { background: var(--selected); border-color: var(--selected-border); }
+  .option-btn.selected .option-num { color: var(--accent); }
+  .option-btn.correct { background: var(--correct); border-color: var(--correct-border); }
+  .option-btn.correct .option-num { color: var(--accent2); }
+  .option-btn.wrong { background: var(--wrong); border-color: var(--wrong-border); }
+  .option-btn.wrong .option-num { color: var(--danger); }
+  .option-btn:disabled { cursor: default; }
+
+  /* Bottom Action Bar */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+  }
+
+  .feedback-text {
+    font-size: 13px;
+    margin-bottom: 10px;
+    min-height: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .feedback-text.correct { color: var(--accent2); }
+  .feedback-text.wrong { color: var(--danger); }
+
+  .action-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    transition: 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .action-btn:active { transform: scale(0.98); }
+  .action-btn.submit {
+    background: linear-gradient(135deg, #1a4d8a, #1a2d4d);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+  .action-btn.next {
+    background: linear-gradient(135deg, #1a4731, #0d2320);
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+  }
+  .action-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+  /* ── RESULT SCREEN ── */
+  #resultScreen {
+    background: var(--bg);
+    padding: 24px 20px;
+    align-items: center;
+    overflow-y: auto;
+  }
+
+  .result-header {
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+    padding: 20px 0 24px;
+  }
+
+  .result-score-ring {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) var(--pct), var(--bg3) 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    position: relative;
+  }
+  .result-score-ring::before {
+    content: '';
+    position: absolute;
+    width: 96px; height: 96px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+  .result-score-text {
+    position: relative;
+    z-index: 1;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .result-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .result-subtitle { font-size: 13px; color: var(--text2); }
+
+  .result-stats {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 20px;
+  }
+  .result-stat {
+    flex: 1;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .result-stat-num { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; }
+  .result-stat-num.green { color: var(--accent2); }
+  .result-stat-num.red { color: var(--danger); }
+  .result-stat-label { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* Review Section */
+  .review-section {
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .review-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .review-title::before { content: ''; display: inline-block; width: 6px; height: 6px; background: var(--danger); border-radius: 50%; }
+
+  .review-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .review-card-q {
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+  .review-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .review-tag.wrong-tag { background: var(--wrong); color: var(--danger); border: 1px solid var(--wrong-border); }
+  .review-answer {
+    font-size: 13px;
+    padding: 10px 12px;
+    background: var(--correct);
+    border: 1px solid var(--correct-border);
+    border-radius: 8px;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+  .review-explain {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+    padding: 10px 12px;
+    background: var(--bg3);
+    border-radius: 8px;
+  }
+  .review-page {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 8px;
+  }
+
+  .result-btn {
+    width: 100%;
+    max-width: 500px;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid var(--accent);
+    background: linear-gradient(135deg, #1a4d8a, #1a2d4d);
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    margin: 20px 0 40px;
+    transition: 0.2s;
+  }
+  .result-btn:active { transform: scale(0.98); }
+
+  .all-correct-msg {
+    text-align: center;
+    padding: 30px;
+    color: var(--accent2);
+    font-size: 16px;
+  }
+
+  /* Prevent accidental back navigation on mobile */
+  @media (max-width: 600px) {
+    .options-list { padding-bottom: 120px; }
+    .bottom-bar { padding-bottom: calc(16px + env(safe-area-inset-bottom, 10px)); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ HOME SCREEN ══════════════════ -->
+<div id="homeScreen" class="screen active">
+  <div class="home-header">
+    <div class="home-badge">Quiz System v1.0</div>
+    <div class="home-title">생성형 AI<br>문제풀이</div>
+    <div class="home-sub">생성형 AI 활용과 실습 · 기출문제</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num" id="statTotal">-</div>
+      <div class="stat-label">전체 문제</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statChapters">4</div>
+      <div class="stat-label">챕터</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statMax">10</div>
+      <div class="stat-label">최대 문제수</div>
+    </div>
+  </div>
+
+  <div class="settings-card" style="margin-top:16px">
+    <div class="settings-title">게임 설정</div>
+
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">과목 선택</div>
+        <div class="toggle-desc" id="subjectDesc">전과목 풀기</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggleSubject">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="subject-selector" id="subjectSelector">
+      <button class="subject-btn selected" data-ch="CH01">CH01 인공지능 개요</button>
+      <button class="subject-btn selected" data-ch="CH02">CH02 생성형 AI 등장</button>
+      <button class="subject-btn selected" data-ch="CH03">CH03 산업 활용</button>
+      <button class="subject-btn selected" data-ch="CH04">CH04 텍스트 생성 AI</button>
+      <button class="subject-btn selected" data-ch="CH05">CH05 이미지 생성 AI</button>
+    </div>
+
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">문제 순서</div>
+        <div class="toggle-desc" id="orderDesc">순서대로 풀기</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggleOrder">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">최대 문제 수</div>
+        <div class="toggle-desc" id="maxDesc">최대 10문제</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggleMax">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <button class="start-btn" onclick="startGame()">▶ 게임 시작</button>
+</div>
+
+<!-- ══════════════════ QUIZ SCREEN ══════════════════ -->
+<div id="quizScreen" class="screen">
+  <div class="quiz-topbar">
+    <button class="quiz-home-btn" onclick="goHome()">🏠 홈</button>
+    <span class="quiz-counter" id="quizCounter">1 / 10</span>
+    <span class="quiz-chapter" id="quizChapter">CH01</span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+
+  <div class="question-area">
+    <div class="question-num" id="questionNum">QUESTION 01</div>
+    <div class="question-text" id="questionText"></div>
+    <div class="options-list" id="optionsList"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="feedback-text" id="feedbackText"></div>
+    <button class="action-btn submit" id="actionBtn" onclick="handleAction()">답안 제출</button>
+  </div>
+</div>
+
+<!-- ══════════════════ RESULT SCREEN ══════════════════ -->
+<div id="resultScreen" class="screen">
+  <div class="result-header">
+    <div class="result-score-ring" id="scoreRing">
+      <div class="result-score-text" id="scoreText">0%</div>
+    </div>
+    <div class="result-title" id="resultTitle">퀴즈 완료!</div>
+    <div class="result-subtitle" id="resultSubtitle"></div>
+  </div>
+
+  <div class="result-stats">
+    <div class="result-stat">
+      <div class="result-stat-num green" id="rCorrect">0</div>
+      <div class="result-stat-label">정답</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-num red" id="rWrong">0</div>
+      <div class="result-stat-label">오답</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-num" id="rTotal">0</div>
+      <div class="result-stat-label">전체</div>
+    </div>
+  </div>
+
+  <div class="review-section" id="reviewSection"></div>
+  <button class="result-btn" onclick="goHome()">🏠 홈으로 돌아가기</button>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// QUESTION DATABASE
+// ════════════════════════════════════════════════════
+const QUESTIONS = [
+
+// ── CH01 ──────────────────────────────────────────
+{
+  ch: 'CH01', id: 'ch01_01',
+  q: `인공지능이 구현할 수 있는 인간의 고유 인지능력에 해당하는 것은?`,
+  type: 'random_correct', // 매 게임마다 정답 1개 랜덤
+  correctPool: ['학습','추론','문제해결','지각','언어이해'],
+  wrongPool: ['감정','운동','직관','영적 경험','미적 감각','도덕적 판단'],
+  page: 'P18',
+  explain: '인공지능이 구현할 수 있는 인간의 인지능력에는 학습, 추론, 문제해결, 지각, 언어이해가 있습니다. 반면 감정이나 영적 경험, 깊은 도덕적 판단 등은 아직 AI가 완전히 구현하지 못한 영역입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_02',
+  q: `특정 도메인이나 산업 분야에 특화된 인공지능은 무엇인가?`,
+  correct: ['좁은 인공지능'],
+  wrong: ['범용 인공지능','강한 인공지능','초인공지능','딥러닝'],
+  page: 'P19',
+  explain: '좁은 인공지능(Narrow AI)은 특정 작업이나 도메인에서만 작동하는 AI입니다. 예: 자율주행, 음성인식, 이미지 분류 등 특화된 기능.'
+},
+{
+  ch: 'CH01', id: 'ch01_03',
+  q: `인간과 유사한 수준의 지능을 갖춰 다양한 작업과 문제를 스스로 학습하고 해결하는 인공지능은?`,
+  correct: ['범용 인공지능'],
+  wrong: ['좁은 인공지능','머신러닝','딥러닝','알고리즘'],
+  page: 'P19',
+  explain: '범용 인공지능(AGI, Artificial General Intelligence)은 인간처럼 다양한 영역에서 스스로 학습하고 문제를 해결할 수 있는 AI입니다. 현재는 아직 완전히 구현되지 않은 개념입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_04',
+  q: `컴퓨터가 인간처럼 지식을 배우도록 구현하는 기술을 무엇이라 하는가?`,
+  correct: ['머신러닝'],
+  wrong: ['딥러닝','알고리즘','인공신경망','데이터마이닝'],
+  page: 'P21',
+  explain: '머신러닝(Machine Learning)은 명시적 프로그래밍 없이 데이터를 통해 컴퓨터가 스스로 학습하도록 하는 기술입니다. 딥러닝은 머신러닝의 하위 분야입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_05',
+  q: `인공신경망을 사용하여 컴퓨터가 데이터를 학습하는 방법을 무엇이라 하는가?`,
+  correct: ['딥러닝'],
+  wrong: ['머신러닝','알고리즘','회귀분석','클러스터링'],
+  page: 'P22',
+  explain: '딥러닝(Deep Learning)은 여러 층(Layer)으로 구성된 인공신경망을 사용하여 대량의 데이터를 스스로 학습하는 기술입니다. 이미지 인식, 자연어 처리 등에 활용됩니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_06',
+  q: `레이블이 존재하는 데이터로 모델을 학습하는 방법을 무엇이라 하는가?`,
+  correct: ['지도학습'],
+  wrong: ['비지도학습','강화학습','전이학습','준지도학습'],
+  page: 'P29',
+  explain: '지도학습(Supervised Learning)은 정답(레이블)이 포함된 데이터로 학습합니다. 비지도학습은 레이블 없이 데이터 패턴을 찾고, 강화학습은 보상을 통해 학습합니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_07',
+  q: `다음 빈칸에 들어갈 단어로 알맞은 것을 고르시오.\n\n강화학습은 에이전트가 환경과 상호작용하여 (  )을 최대화하는 학습방법이다.`,
+  correct: ['보상'],
+  wrong: ['손실','정확도','레이블','가중치'],
+  page: 'P31',
+  explain: '강화학습(Reinforcement Learning)에서 에이전트는 환경과 상호작용하며 보상(Reward)을 최대화하는 방향으로 학습합니다. 알파고가 대표적인 강화학습 사례입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_08',
+  q: `문제를 해결할 때 따르는 단계적 절차나 규칙을 무엇이라 하는가?`,
+  correct: ['알고리즘'],
+  wrong: ['모델','데이터','파라미터','프레임워크'],
+  page: 'P25',
+  explain: '알고리즘(Algorithm)은 문제 해결을 위한 단계적 절차나 규칙의 집합입니다. 인공지능에서는 데이터를 처리하고 패턴을 학습하는 방법을 정의합니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_09',
+  q: `다음 빈칸에 들어갈 단어로 알맞은 것을 고르시오.\n\n( A )은 인간의 뇌 신경망을 모방하여 만든 컴퓨팅 시스템을 의미한다.\n여러 층으로 이루어진 인공 뉴런인 ( B )들이 서로 연결되어 있으며, 데이터를 입력받아 처리하고 결과를 출력하는 구조로 이루어져 있다.`,
+  correct: ['A: 인공신경망, B: 노드'],
+  wrong: ['A: 딥러닝, B: 레이어','A: 퍼셉트론, B: 가중치','A: 알고리즘, B: 뉴런','A: 트랜스포머, B: 행렬'],
+  page: 'P22',
+  explain: '인공신경망(ANN)은 인간 뇌의 뉴런 구조를 모방합니다. 각 연결 단위를 노드(Node)라 하며, 여러 노드가 층(Layer)을 이루어 데이터를 처리합니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_10',
+  q: `인공지능이 학습하고 예측을 수행하는 데 필요한 기본 재료를 무엇이라 하는가?`,
+  correct: ['데이터'],
+  wrong: ['알고리즘','모델','GPU','파라미터'],
+  page: 'P24',
+  explain: '데이터(Data)는 인공지능 학습의 핵심 재료입니다. 데이터의 양과 질이 AI 모델의 성능을 결정하는 가장 중요한 요소입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_11',
+  q: `레이블이 없는 데이터로 모델을 학습하는 방법을 무엇이라 하는가?`,
+  correct: ['비지도학습'],
+  wrong: ['지도학습','강화학습','전이학습','준지도학습'],
+  page: 'P25',
+  explain: '비지도학습(Unsupervised Learning)은 정답 레이블 없이 데이터의 패턴이나 구조를 스스로 발견합니다. 클러스터링, 차원축소 등이 대표적입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_12',
+  q: `인공지능에서 입력과 그에 해당하는 정답(출력값)이 함께 제공되는 정보를 무엇이라 하는가?`,
+  correct: ['레이블'],
+  wrong: ['데이터','파라미터','가중치','피처'],
+  page: 'P26',
+  explain: '레이블(Label)은 지도학습에서 입력 데이터에 대응하는 정답값입니다. 예: 이메일(입력) → 스팸/정상(레이블).'
+},
+{
+  ch: 'CH01', id: 'ch01_13',
+  q: `다음 설명에 해당하는 인공지능 학습방법은 무엇인가?\n\n① 연속적인 값을 예측하는 데 사용된다\n② 입력 데이터를 활용하여 결과를 예측한다\n③ 그 값을 숫자로 표현한다`,
+  correct: ['회귀'],
+  wrong: ['분류','클러스터링','강화학습','주성분 분석'],
+  page: 'P26',
+  explain: '회귀(Regression)는 연속적인 수치를 예측하는 학습 방법입니다. 예: 집값 예측, 기온 예측. 반면 분류는 범주(카테고리)를 예측합니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_14',
+  q: `데이터의 유사성을 기반으로 그룹을 형성하는 기법은 무엇인가?`,
+  correct: ['클러스터링'],
+  wrong: ['회귀','분류','강화학습','주성분 분석'],
+  page: 'P29',
+  explain: '클러스터링(Clustering)은 비지도학습의 한 방법으로, 유사한 데이터끼리 그룹(클러스터)을 자동으로 형성합니다. k-평균 클러스터링이 대표적입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_15',
+  q: `인공지능 학습 시 대량의 데이터를 병렬로 처리하는 데 특화된 연산 장치는 무엇인가?`,
+  correct: ['GPU'],
+  wrong: ['CPU','TPU','RAM','SSD'],
+  page: 'P33',
+  explain: 'GPU(그래픽 처리 장치)는 수천 개의 코어로 단순 연산을 동시에 처리합니다. 딥러닝의 행렬 연산에 최적화되어 있어 CPU보다 훨씬 빠른 학습이 가능합니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_16',
+  q: `다음 설명에 해당하는 것을 고르시오.\n\n① 데이터와 알고리즘으로 학습된 최종 결과물\n② 새로운 데이터를 예측, 분류하는 데 활용`,
+  correct: ['모델'],
+  wrong: ['알고리즘','데이터셋','파라미터','프레임워크'],
+  page: 'P34',
+  explain: '모델(Model)은 학습이 완료된 인공지능의 최종 산출물입니다. 학습된 모델에 새로운 데이터를 입력하면 예측이나 분류 결과를 출력합니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_17',
+  q: `좁은 인공지능의 특징이 아닌 것을 고르시오.`,
+  correct: ['다양한 작업과 문제를 해결한다'],
+  wrong: ['특정한 작업이나 문제를 해결하는 데 적합하다','특정 도메인에서만 작동한다','자율주행 자동차의 일부 기능에서 사용한다','특화된 기능에서 높은 성능을 발휘한다'],
+  page: 'P19',
+  explain: '"다양한 작업과 문제를 해결한다"는 범용 인공지능(AGI)의 특징입니다. 좁은 AI는 특정 도메인에서만 작동하며, 그 외 영역에서는 성능을 발휘하지 못합니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_18',
+  q: `모델이 만들어지는 과정으로 옳은 것을 고르시오.`,
+  correct: ['데이터 수집 및 준비 → 알고리즘 선택 → 모델 학습 → 모델 평가'],
+  wrong: ['모델 학습 → 데이터 수집 → 알고리즘 선택 → 모델 평가','알고리즘 선택 → 데이터 수집 → 모델 평가 → 모델 학습','데이터 수집 → 모델 평가 → 알고리즘 선택 → 모델 학습'],
+  page: 'P37',
+  explain: '모델 개발 프로세스: ①데이터 수집/준비 → ②알고리즘 선택 → ③모델 학습 → ④모델 평가. 데이터 준비 없이 학습할 수 없으므로 데이터가 반드시 먼저입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_19',
+  q: `분류(Classification)에서 사용하는 알고리즘으로 옳지 않은 것을 고르시오.`,
+  correct: ['k-평균 클러스터링'],
+  wrong: ['의사결정 트리','랜덤 포레스트','K-최근접 이웃','서포트 벡터 머신'],
+  page: 'P27',
+  explain: 'k-평균 클러스터링은 비지도학습의 군집화 알고리즘으로, 분류(Classification)가 아닌 클러스터링에 사용됩니다. 나머지는 모두 분류 알고리즘입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_20',
+  q: `강화학습 용어 설명으로 옳지 않은 것을 고르시오.`,
+  correct: ['환경은 에이전트가 현재 처한 상황이나 위치를 말한다'],
+  wrong: ['에이전트는 결정을 내리고 행동을 수행하는 주체를 말한다','행동은 에이전트가 취할 수 있는 선택을 말한다','보상은 에이전트가 특정 행동을 취한 결과로 받는 피드백이다','정책은 특정 상태에서 어떤 행동을 할지 결정하는 전략이다'],
+  page: 'P31',
+  explain: '환경(Environment)은 에이전트가 상호작용하는 외부 세계 전체를 의미합니다. 단순히 "상황이나 위치"가 아니라, 에이전트의 행동에 반응하고 상태를 변화시키는 전체 시스템입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_21',
+  q: `다음 설명을 읽고 무엇에 대한 설명인지 고르시오.\n\n많은 양의 복잡한 데이터에서 핵심 정보를 추출하는 방법으로 특징 추출, 데이터 시각화 등에 사용한다.`,
+  correct: ['주성분 분석'],
+  wrong: ['k-평균 클러스터링','밀도 기반 클러스터링','회귀','분류'],
+  page: 'P31',
+  explain: '주성분 분석(PCA)은 고차원 데이터를 저차원으로 압축하여 핵심 정보를 추출하는 차원 축소 기법입니다. 데이터 시각화나 노이즈 제거에 활용됩니다.'
+},
+
+// ── CH02 ──────────────────────────────────────────
+{
+  ch: 'CH02', id: 'ch02_01',
+  q: `인간이 사용하는 언어를 컴퓨터가 이해할 수 있게 처리하는 방법은 무엇인가?`,
+  correct: ['자연어 처리'],
+  wrong: ['머신러닝','딥러닝','컴퓨터 비전','음성인식'],
+  page: 'P43',
+  explain: '자연어 처리(NLP, Natural Language Processing)는 인간의 언어를 컴퓨터가 이해·분석·생성할 수 있도록 하는 기술입니다. 번역, 챗봇, 감성 분석 등에 활용됩니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_02',
+  q: `인공지능이 문장의 맥락을 더 정확하게 이해하고 생성할 수 있도록 돕는 신경망 구조를 무엇이라 하는가?`,
+  correct: ['트랜스포머'],
+  wrong: ['인공신경망','퍼셉트론','오토인코더','합성곱신경망'],
+  page: 'P43',
+  explain: '트랜스포머(Transformer)는 2017년 구글이 발표한 신경망 구조로, 어텐션(Attention) 메커니즘을 사용해 문장 전체의 문맥을 동시에 파악합니다. GPT, BERT 등의 기반 구조입니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_03',
+  q: `LLM에 입력으로 주어지는 텍스트로서, 모델이 이해하고 반응할 내용을 지정하며 모델은 이를 기반으로 적절한 출력을 생성하는 데 필요한 것은 무엇인가?`,
+  correct: ['프롬프트'],
+  wrong: ['파라미터','토큰','임베딩','파인튜닝'],
+  page: 'P58',
+  explain: '프롬프트(Prompt)는 LLM에게 전달하는 입력 텍스트입니다. 프롬프트의 품질에 따라 AI의 출력 품질이 크게 달라지므로, 프롬프트 엔지니어링이 중요합니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_04',
+  q: `컴퓨터가 수행할 수 있는 연산 능력을 무엇이라 하는가?`,
+  correct: ['컴퓨팅 파워'],
+  wrong: ['데이터','알고리즘','모델','GPU'],
+  page: 'P44',
+  explain: '컴퓨팅 파워(Computing Power)는 컴퓨터가 연산을 처리할 수 있는 능력을 의미합니다. 딥러닝 모델의 발전은 GPU 등 컴퓨팅 파워의 증가와 밀접한 관련이 있습니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_05',
+  q: `입력된 값을 가중치와 곱한 후, 그 결과를 더해서 최종 출력을 만드는 인공신경망 초창기 모델은 무엇인가?`,
+  correct: ['퍼셉트론'],
+  wrong: ['트랜스포머','오토인코더','합성곱신경망','순환신경망'],
+  page: 'P47',
+  explain: '퍼셉트론(Perceptron)은 1957년 Frank Rosenblatt이 제안한 인공신경망의 초기 형태입니다. 입력값에 가중치를 곱하고 합산하여 출력을 결정하는 단순한 구조입니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_06',
+  q: `모델이 대규모 텍스트 데이터를 학습하여 언어의 패턴, 구조, 그리고 다양한 주제에 대한 일반적인 지식을 습득하는 과정은 무엇인가?`,
+  correct: ['사전학습'],
+  wrong: ['파인튜닝','강화학습','전이학습','추가학습'],
+  page: 'P60',
+  explain: '사전학습(Pre-training)은 대규모 텍스트 데이터로 언어의 전반적인 패턴을 학습하는 과정입니다. 이후 특정 목적에 맞게 추가 학습하는 파인튜닝과 구분됩니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_07',
+  q: `사전학습된 모델을 특정 작업에 맞게 추가로 학습시키는 과정은 무엇인가?`,
+  correct: ['파인튜닝'],
+  wrong: ['사전학습','강화학습','전이학습','지도학습'],
+  page: 'P61',
+  explain: '파인튜닝(Fine-tuning)은 사전학습된 모델을 특정 도메인이나 작업에 맞게 소량의 데이터로 추가 학습시키는 과정입니다. 시간과 비용을 절약할 수 있습니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_08',
+  q: `생성형 AI와 LLM의 대표적인 공통점으로 적절한 것은?`,
+  type: 'random_correct',
+  correctPool: ['데이터 기반 학습','딥러닝 활용','자연어 처리','광범위한 응용 가능성'],
+  wrongPool: ['특정 도메인 전용','하드웨어 제어 가능','실시간 인터넷 연결 필수','감정 표현 완전 구현'],
+  page: 'P56',
+  explain: '생성형 AI와 LLM의 공통점: 데이터 기반 학습, 딥러닝 활용, 자연어 처리 능력, 광범위한 응용 가능성. 반면 생성형 AI가 LLM보다 더 넓은 개념(이미지·음악 생성 포함)입니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_09',
+  q: `LLM보다 상대적으로 적은 수의 데이터와 매개변수로 학습된 언어 모델을 무엇이라 하는가?`,
+  correct: ['SLM'],
+  wrong: ['LLM','RAG','GPT','BERT'],
+  page: 'P62',
+  explain: 'SLM(Small Language Model)은 LLM보다 작은 규모의 언어 모델입니다. 적은 자원으로도 실행 가능하며, 엣지 디바이스나 특정 도메인에 적합합니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_10',
+  q: `AI 모델이 정답을 모를 때도 학습된 패턴으로 거짓 정보를 사실처럼 자신 있게 생성하는 현상을 무엇이라 하는가?`,
+  correct: ['환각현상'],
+  wrong: ['편향성','과적합','언더피팅','데이터 오염'],
+  page: '-',
+  explain: '환각현상(Hallucination)은 AI가 존재하지 않는 정보를 자신 있게 사실처럼 생성하는 현상입니다. LLM의 대표적 한계로, RAG 등의 기술로 보완하려는 연구가 진행 중입니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_11',
+  q: `정보 검색과 텍스트 생성 기능을 결합한 프레임워크로, LLM의 한계를 보완하기 위해 개발된 것은 무엇인가?`,
+  correct: ['RAG'],
+  wrong: ['SLM','파인튜닝','사전학습','트랜스포머'],
+  page: 'P63',
+  explain: 'RAG(Retrieval-Augmented Generation)는 외부 데이터베이스에서 정보를 검색하여 LLM의 응답에 활용하는 기술입니다. 환각현상을 줄이고 최신 정보를 반영할 수 있습니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_12',
+  q: `생성형 AI에 대한 설명으로 옳지 않은 것을 고르시오.`,
+  correct: ['생성형 AI와 인공지능은 동일한 의미로 사용된다'],
+  wrong: ['생성형 AI는 새로운 데이터를 생성하는 데 초점을 맞추고 있다','생성형 AI는 인공지능의 하위 분야 중 하나이다','생성형 AI의 개발은 인공지능의 학습 알고리즘과 모델의 발전 덕분에 가능했다','생성형 AI는 텍스트, 이미지, 음악 등 다양한 콘텐츠를 생성한다'],
+  page: 'P52',
+  explain: '생성형 AI는 인공지능의 하위 분야입니다. 인공지능 ⊃ 머신러닝 ⊃ 딥러닝 ⊃ 생성형 AI의 계층 구조를 이룹니다. 둘이 동일하다는 것은 틀린 설명입니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_13',
+  q: `생성형 AI의 특징이 아닌 것을 고르시오.`,
+  correct: ['특정 분야에 제한된 사용성'],
+  wrong: ['맞춤형 생성','모방에 의한 창의성','자동화','다양한 분야에 걸친 활용 가능성'],
+  page: 'P42',
+  explain: '생성형 AI의 특징: 맞춤형 생성, 모방에 의한 창의성, 자동화, 광범위한 활용 가능성. "특정 분야에 제한된 사용성"은 좁은 AI의 특성으로, 생성형 AI는 다양한 분야에 활용됩니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_14',
+  q: `생성형 AI 모델의 초기 형태로 활용된 모델은 무엇인가?`,
+  correct: ['오토인코더'],
+  wrong: ['인공신경망','트랜스포머','심층신경망','퍼셉트론'],
+  page: 'P49',
+  explain: '오토인코더(Autoencoder)는 입력 데이터를 압축(인코딩)하고 복원(디코딩)하는 구조로, 생성형 AI의 초기 형태입니다. 이후 GAN, VAE, 트랜스포머 기반 모델로 발전했습니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_15',
+  q: `대규모 언어 모델인 LLM의 특징으로 옳지 않은 것을 고르시오.`,
+  correct: ['특정 도메인(산업 분야)에 특화되어 있다'],
+  wrong: ['대규모 학습 데이터로 학습되었다','다양한 자연어 처리 작업을 수행한다','자연스러운 텍스트 생성이 가능하다','수십억 개 이상의 매개변수를 가진다'],
+  page: 'P56',
+  explain: 'LLM(대규모 언어 모델)은 특정 도메인에 특화된 것이 아니라 다양한 분야의 자연어 처리 작업을 수행할 수 있는 범용성이 특징입니다. 특정 도메인 특화는 SLM이나 파인튜닝된 모델의 특성입니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_16',
+  q: `파인튜닝 학습 방법이 적합한 상황으로 옳지 않은 것을 고르시오.`,
+  correct: ['대량의 원시 데이터로 높은 성능을 구현해야 할 때'],
+  wrong: ['특정 작업에 특화된 모델이 필요할 때','시간과 자원이 제한되어 있을 때','특정 산업에 맞는 모델이 필요할 때','사전학습 모델을 기반으로 빠르게 개발할 때'],
+  page: 'P61',
+  explain: '대량의 원시 데이터로 높은 성능을 구현하는 것은 사전학습(Pre-training)의 상황입니다. 파인튜닝은 소량의 특화 데이터로 빠르게 특정 작업에 적응시킬 때 적합합니다.'
+},
+
+// ── CH03 ──────────────────────────────────────────
+{
+  ch: 'CH03', id: 'ch03_01',
+  q: `기존의 이미지, 동영상, 음성 데이터를 조작하여 실제와 매우 유사한 새로운 콘텐츠를 생성하는 기술을 무엇이라 하는가?`,
+  correct: ['딥페이크'],
+  wrong: ['GAN','오토인코더','디퓨전 모델','트랜스포머'],
+  page: 'P81',
+  explain: '딥페이크(Deepfake)는 딥러닝(Deep)과 가짜(Fake)의 합성어로, AI를 이용해 실존 인물의 얼굴이나 음성을 합성한 가짜 콘텐츠를 만드는 기술입니다. 허위정보 확산의 위험성이 있습니다.'
+},
+{
+  ch: 'CH03', id: 'ch03_02',
+  q: `두 개의 신경망(생성자와 판별자)이 서로 경쟁하며 실제와 유사한 데이터를 생성하는 모델은 무엇인가?`,
+  correct: ['생성적 적대 신경망(GAN)'],
+  wrong: ['오토인코더','트랜스포머','순환신경망(RNN)','합성곱신경망(CNN)'],
+  page: '-',
+  explain: 'GAN(Generative Adversarial Network)은 생성자(Generator)와 판별자(Discriminator)가 경쟁하며 학습합니다. 생성자는 진짜 같은 가짜를 만들고, 판별자는 진위를 구별합니다.'
+},
+{
+  ch: 'CH03', id: 'ch03_04',
+  q: `예술 및 창작 분야에서 생성형 AI가 사용된 사례가 아닌 것을 고르시오.`,
+  correct: ['교과서'],
+  wrong: ['옛날 사진과 영상 복원','작사/작곡','소설 창작','예술 작품 생성'],
+  page: 'P78',
+  explain: '교과서는 생성형 AI를 활용한 예술/창작 사례가 아닙니다. 교과서는 교육 콘텐츠로, AI가 내용 생성을 보조할 수는 있지만 대표적인 창작 활용 사례로 분류되지 않습니다.'
+},
+{
+  ch: 'CH03', id: 'ch03_05',
+  q: `생성형 AI를 자기개발 및 학습 분야에 활용한 특화 서비스가 아닌 것을 고르시오.`,
+  correct: ['GPT-3.5'],
+  wrong: ['듀오링고','그래머리','퀴즐릿','칸 아카데미'],
+  page: 'P85',
+  explain: 'GPT-3.5는 OpenAI의 범용 언어 모델로, 자기개발/학습에 특화된 서비스가 아닙니다. 듀오링고(언어학습), 그래머리(문법교정), 퀴즐릿(플래시카드), 칸아카데미(교육)는 교육 특화 서비스입니다.'
+},
+{
+  ch: 'CH03', id: 'ch03_06',
+  q: `의료 및 헬스케어 분야에서 생성형 AI로 할 수 없는 것을 고르시오.`,
+  correct: ['처방전에 맞는 약 제조'],
+  wrong: ['연구 데이터 분석과 보고서 생성','환자 상담과 교육 자료 제공','의료 문서 작성','의학 논문 요약 및 분석'],
+  page: 'P91',
+  explain: '처방전에 맞는 약 제조는 물리적 제조 과정으로 AI가 직접 수행할 수 없습니다. 나머지는 텍스트/데이터 처리 영역으로 생성형 AI가 보조할 수 있습니다.'
+},
+{
+  ch: 'CH03', id: 'ch03_07',
+  q: `클래식 음악을 주로 작곡하는 생성형 AI는 무엇인가?`,
+  correct: ['아이바'],
+  wrong: ['스포티파이','오비어스','맥시스','뮤직LM'],
+  page: 'P79',
+  explain: 'AIVA(Artificial Intelligence Virtual Artist)는 클래식 음악 작곡에 특화된 생성형 AI입니다. 2016년 출시되었으며, 영화·게임·광고 음악 작곡에 활용됩니다.'
+},
+
+// ── CH04 ──────────────────────────────────────────
+{
+  ch: 'CH04', id: 'ch04_01',
+  q: `텍스트 생성 AI의 기능과 장점으로 알맞은 것을 고르시오.`,
+  type: 'random_correct',
+  correctPool: ['일관성과 정확성','다국어 지원','개인화된 콘텐츠 생성','창의적 도구로서의 활용'],
+  wrongPool: ['실시간 영상 편집','하드웨어 제어','물리적 제조 자동화','감정 완전 구현'],
+  page: 'P102',
+  explain: '텍스트 생성 AI의 주요 장점: 일관성과 정확성, 다국어 지원, 개인화된 콘텐츠 생성, 창의적 도구 활용. 이미지나 영상 편집, 하드웨어 제어는 텍스트 생성 AI의 영역이 아닙니다.'
+},
+{
+  ch: 'CH04', id: 'ch04_02',
+  q: `텍스트 생성 AI 기능 중 여러 언어를 자동으로 번역하거나 다국어 콘텐츠 생성에 유용한 기능은?`,
+  correct: ['다국어 지원'],
+  wrong: ['개인화된 콘텐츠 생성','창의적 도구 활용','일관성과 정확성','자동 요약'],
+  page: 'P102',
+  explain: '다국어 지원 기능은 LLM이 다양한 언어의 텍스트로 학습했기 때문에 가능합니다. 번역, 다국어 고객 응대, 글로벌 콘텐츠 제작 등에 활용됩니다.'
+},
+{
+  ch: 'CH04', id: 'ch04_03',
+  q: `2017년 구글이 개발하고, 문장 속 단어들 간의 관계를 효과적으로 파악하여 자연스러운 텍스트 번역과 생성을 가능하게 한 AI 모델 구조는?`,
+  correct: ['트랜스포머'],
+  wrong: ['퍼셉트론','오토인코더','순환신경망','합성곱신경망'],
+  page: 'P105',
+  explain: '트랜스포머(2017, Google)는 "Attention is All You Need" 논문에서 제안된 구조입니다. 어텐션 메커니즘으로 문장 전체를 병렬 처리하여 이전 RNN 방식보다 훨씬 뛰어난 성능을 보입니다.'
+},
+{
+  ch: 'CH04', id: 'ch04_04',
+  q: `2023년 구글이 출시한 모델로, 사용자 질문에 최신 정보를 바탕으로 답변하는 제미나이(Gemini)의 전신이 된 모델은?`,
+  correct: ['바드'],
+  wrong: ['ChatGPT','BERT','LaMDA','PaLM'],
+  page: 'P107',
+  explain: '바드(Bard)는 2023년 구글이 출시한 AI 챗봇으로, 이후 제미나이(Gemini)로 리브랜딩되었습니다. 구글 검색과 연동하여 최신 정보를 기반으로 답변하는 것이 특징입니다.'
+},
+{
+  ch: 'CH04', id: 'ch04_05',
+  q: `텍스트 생성 AI의 "기술적 한계"에 해당하는 것을 고르시오.`,
+  type: 'random_correct',
+  correctPool: ['문맥 이해 부족','정확성 문제','창의성의 한계','중복적·비논리적 내용 생성'],
+  wrongPool: ['편향성','저작권 문제','일자리 대체','의존성 문제'],
+  page: 'P117',
+  explain: '기술적 한계: 문맥이해 부족, 정확성 문제, 창의성 한계, 중복·비논리적 내용. 편향성·저작권 문제는 윤리적 한계, 일자리 대체·의존성은 사회적 한계에 해당합니다.'
+},
+{
+  ch: 'CH04', id: 'ch04_06',
+  q: `텍스트 생성 AI의 "윤리적 한계"에 해당하는 것을 고르시오.`,
+  type: 'random_correct',
+  correctPool: ['편향성','저작권 문제','악용 가능성'],
+  wrongPool: ['문맥 이해 부족','일자리 대체','창의성의 한계','의존성 문제'],
+  page: 'P119',
+  explain: '윤리적 한계: 편향성(학습 데이터의 편견 반영), 저작권 문제(타인 저작물 활용), 악용 가능성(허위정보·사기 등). 기술적·사회적 한계와 구분하여 암기하세요.'
+},
+{
+  ch: 'CH04', id: 'ch04_07',
+  q: `텍스트 생성 AI의 "사회적 한계"에 해당하는 것을 고르시오.`,
+  type: 'random_correct',
+  correctPool: ['일자리 대체','의존성 문제'],
+  wrongPool: ['편향성','저작권 문제','문맥 이해 부족','창의성의 한계'],
+  page: 'P117',
+  explain: '사회적 한계: 일자리 대체(반복적 텍스트 작업 자동화로 인한 직업 소멸), 의존성 문제(AI에 지나치게 의존하여 인간의 사고력 약화). 편향성은 윤리적, 창의성 한계는 기술적 한계입니다.'
+},
+{
+  ch: 'CH04', id: 'ch04_08',
+  q: `텍스트 생성 AI의 개선 방향으로 알맞은 것을 고르시오.`,
+  type: 'random_correct',
+  correctPool: ['균형 잡힌 데이터와 알고리즘 개발','교육과 인식 제고','윤리적 가이드라인 마련'],
+  wrongPool: ['AI 사용 전면 금지','인터넷 연결 차단','창의적 작업 제한','인간 작업자 완전 대체'],
+  page: 'P119',
+  explain: '텍스트 생성 AI 개선 방향: 균형 잡힌 데이터와 알고리즘으로 편향 감소, 올바른 AI 활용을 위한 교육, 사회적 합의를 통한 윤리적 가이드라인 마련.'
+},
+{
+  ch: 'CH04', id: 'ch04_09',
+  q: `텍스트 생성 AI의 윤리적 한계 중 다음 설명과 연관된 개념을 고르시오.\n\n인공지능은 학습에 사용된 데이터를 그대로 반영할 수 있어 인종, 성별, 문화 등에 대한 편견이 드러날 수 있다.`,
+  correct: ['편향성'],
+  wrong: ['저작권 문제','의존성 문제','악용 가능성','창의성의 한계'],
+  page: 'P118',
+  explain: '편향성(Bias)은 학습 데이터에 내재된 사회적 편견이 AI 출력에 반영되는 문제입니다. 이를 해결하기 위해 다양하고 균형 잡힌 학습 데이터 구성이 중요합니다.'
+},
+{
+  ch: 'CH04', id: 'ch04_10',
+  q: `텍스트 생성 AI의 사회적 한계 중 다음 설명과 연관된 개념을 고르시오.\n\n어떤 문제를 접했을 때 스스로 생각하고 결정하기보다 AI에 질문하고 그 답변에 따라 행동한다면 인간 고유의 사고 영역이 축소될 수 있다.`,
+  correct: ['의존성 문제'],
+  wrong: ['정확성 문제','악용 가능성','문맥 이해의 부족','일자리 대체'],
+  page: 'P119',
+  explain: '의존성 문제는 AI에 과도하게 의존하여 인간의 비판적 사고력, 창의력, 판단력이 약화되는 현상입니다. 사회적 한계의 대표적 사례입니다.'
+},
+
+// ── CH05 ──────────────────────────────────────────
+{
+  ch: 'CH05', id: 'ch05_01',
+  q: `다음 빈칸에 알맞은 것을 고르시오.\n\n이미지 생성 AI는 영화, 게임, 가상현실 등의 (  ) 분야에서 활발하게 사용되고 있다.`,
+  correct: ['엔터테인먼트'],
+  wrong: ['의료','교육','제조','금융'],
+  page: 'P129',
+  explain: '이미지 생성 AI는 엔터테인먼트 분야에서 영화 특수효과, 게임 그래픽, 가상현실 콘텐츠 제작 등에 활발히 활용됩니다. 미드저니, DALL-E 등이 대표적입니다.'
+},
+{
+  ch: 'CH05', id: 'ch05_02',
+  q: `다음 빈칸에 알맞은 것을 고르시오.\n\n이미지 생성 AI는 역사적 인물이나 사건을 시각화하거나 교육 자료를 제작하는 등 (  ) 분야에서 다양하게 활용될 수 있다.`,
+  correct: ['교육'],
+  wrong: ['엔터테인먼트','의료','금융','제조'],
+  page: 'P129',
+  explain: '이미지 생성 AI는 교육 분야에서 역사적 장면 재현, 과학 개념 시각화, 맞춤형 교육 자료 제작 등에 활용됩니다. 학습 이해도를 높이는 데 효과적입니다.'
+},
+{
+  ch: 'CH05', id: 'ch05_03',
+  q: `이미지 생성 AI 서비스 중 예술적이고 독특한 이미지 생성에 특화된 모델은 무엇인가?`,
+  correct: ['미드저니'],
+  wrong: ['달리','스테이블 디퓨전','어도비 파이어플라이','빙 이미지 크리에이터'],
+  page: 'P130',
+  explain: '미드저니(Midjourney)는 예술적이고 창의적인 이미지 생성에 특화된 AI 서비스입니다. 디스코드를 통해 사용하며, 독특한 미적 감각의 이미지로 유명합니다.'
+},
+{
+  ch: 'CH05', id: 'ch05_04',
+  q: `오픈AI에서 개발한 AI 모델로 텍스트 기반으로 이미지를 생성하는 모델은 무엇인가?`,
+  correct: ['달리(DALL-E)'],
+  wrong: ['미드저니','스테이블 디퓨전','어도비 파이어플라이','이매진'],
+  page: 'P132',
+  explain: 'DALL-E는 OpenAI가 개발한 텍스트-이미지 생성 모델입니다. 현재 DALL-E 3버전이 ChatGPT에 통합되어 있어, 텍스트 입력만으로 고품질 이미지를 생성할 수 있습니다.'
+},
+{
+  ch: 'CH05', id: 'ch05_05',
+  q: `이미지 생성 AI 서비스로 적절하지 않은 것을 고르시오.`,
+  correct: ['빙(Bing)'],
+  wrong: ['달리3','미드저니','딥 드림 제너레이터','스테이블 디퓨전'],
+  page: 'P130',
+  explain: '빙(Bing)은 마이크로소프트의 검색 엔진입니다. 이미지 생성 기능(Bing Image Creator)은 있지만, 빙 자체가 이미지 생성 AI 서비스로 분류되지는 않습니다.'
+},
+{
+  ch: 'CH05', id: 'ch05_06',
+  q: `이미지 생성 AI의 기술적 한계 중 다음 설명과 연관된 개념을 고르시오.\n\n이미지 생성 AI는 훈련된 데이터와 알고리즘에 기반하여 이미지를 생성하므로 인간의 독창성과 고유한 직관을 완전히 대체할 수 없다.`,
+  correct: ['제한된 창의성'],
+  wrong: ['저작권 문제','편향성','환각현상','의존성 문제'],
+  page: 'P147',
+  explain: '제한된 창의성은 AI가 기존 학습 데이터의 패턴을 조합하여 이미지를 생성하기 때문에, 인간처럼 완전히 새로운 개념을 창조하는 데 한계가 있다는 것을 의미합니다.'
+},
+
+];
+
+// ════════════════════════════════════════════════════
+// GAME STATE
+// ════════════════════════════════════════════════════
+let gameQuestions = [];
+let currentIdx = 0;
+let selectedOpt = null;
+let answered = false;
+let score = 0;
+let wrongList = [];
+
+// Settings
+let useSubjectFilter = false;
+let useRandom = false;
+let useMax30 = false;
+let selectedChapters = new Set(['CH01','CH02','CH03','CH04','CH05']);
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('statTotal').textContent = QUESTIONS.length;
+
+  // Toggle listeners
+  document.getElementById('toggleSubject').addEventListener('change', e => {
+    useSubjectFilter = e.target.checked;
+    const sel = document.getElementById('subjectSelector');
+    const desc = document.getElementById('subjectDesc');
+    if (useSubjectFilter) { sel.classList.add('visible'); desc.textContent = '과목별 선택'; }
+    else { sel.classList.remove('visible'); desc.textContent = '전과목 풀기'; }
+  });
+
+  document.getElementById('toggleOrder').addEventListener('change', e => {
+    useRandom = e.target.checked;
+    document.getElementById('orderDesc').textContent = useRandom ? '순서 랜덤' : '순서대로 풀기';
+  });
+
+  document.getElementById('toggleMax').addEventListener('change', e => {
+    useMax30 = e.target.checked;
+    const maxVal = useMax30 ? 30 : 10;
+    document.getElementById('maxDesc').textContent = `최대 ${maxVal}문제`;
+    document.getElementById('statMax').textContent = maxVal;
+  });
+
+  // Subject buttons
+  document.querySelectorAll('.subject-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ch = btn.dataset.ch;
+      if (selectedChapters.has(ch)) {
+        if (selectedChapters.size > 1) { selectedChapters.delete(ch); btn.classList.remove('selected'); }
+      } else { selectedChapters.add(ch); btn.classList.add('selected'); }
+    });
+  });
+
+  // Prevent accidental back swipe
+  document.addEventListener('touchstart', e => { if (e.touches[0].clientX < 20) e.preventDefault(); }, { passive: false });
+});
+
+// ════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ════════════════════════════════════════════════════
+// GAME START
+// ════════════════════════════════════════════════════
+function startGame() {
+  let pool = QUESTIONS.filter(q => !useSubjectFilter || selectedChapters.has(q.ch));
+  if (pool.length === 0) { alert('선택된 챕터에 문제가 없습니다.'); return; }
+  pool = useRandom ? shuffle(pool) : pool;
+  const maxQ = useMax30 ? 30 : 10;
+  gameQuestions = pool.slice(0, Math.min(maxQ, pool.length));
+
+  // Build options for each question
+  gameQuestions = gameQuestions.map(q => buildOptions(q));
+
+  currentIdx = 0; score = 0; wrongList = [];
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+function buildOptions(q) {
+  let correct, wrong;
+
+  if (q.type === 'random_correct') {
+    // Pick 1 random correct from pool
+    const pickedCorrect = shuffle(q.correctPool)[0];
+    correct = [pickedCorrect];
+    // Wrong: rest of correctPool (as wrong for this round) + wrongPool
+    const otherCorrects = q.correctPool.filter(x => x !== pickedCorrect);
+    const wrongPool = [...(q.wrongPool || []), ...otherCorrects];
+    wrong = shuffle(wrongPool).slice(0, 4);
+  } else {
+    correct = q.correct;
+    wrong = shuffle(q.wrong || []).slice(0, 4);
+  }
+
+  // Build shuffled options ensuring answer position varies
+  const allOptions = shuffle([...correct.map(c => ({ text: c, isCorrect: true })), ...wrong.map(w => ({ text: w, isCorrect: false }))]);
+  // Ensure max 5
+  const options = allOptions.slice(0, 5);
+  // If correct not in options (edge case), replace last
+  const hasCorrect = options.some(o => o.isCorrect);
+  if (!hasCorrect) { options[options.length - 1] = { text: correct[0], isCorrect: true }; shuffle(options); }
+
+  return { ...q, _options: options, _correct: correct };
+}
+
+// ════════════════════════════════════════════════════
+// RENDER QUESTION
+// ════════════════════════════════════════════════════
+function renderQuestion() {
+  const q = gameQuestions[currentIdx];
+  selectedOpt = null;
+  answered = false;
+
+  document.getElementById('quizCounter').textContent = `${currentIdx + 1} / ${gameQuestions.length}`;
+  document.getElementById('quizChapter').textContent = q.ch;
+  document.getElementById('questionNum').textContent = `QUESTION ${String(currentIdx + 1).padStart(2, '0')}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('feedbackText').textContent = '';
+  document.getElementById('feedbackText').className = 'feedback-text';
+  document.getElementById('progressBar').style.width = `${(currentIdx / gameQuestions.length) * 100}%`;
+
+  const actionBtn = document.getElementById('actionBtn');
+  actionBtn.textContent = '답안 제출';
+  actionBtn.className = 'action-btn submit';
+  actionBtn.disabled = true;
+
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+
+  q._options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-num">${i + 1}.</span><span>${opt.text}</span>`;
+    btn.addEventListener('click', () => selectOption(i));
+    list.appendChild(btn);
+  });
+}
+
+function selectOption(idx) {
+  if (answered) return;
+  selectedOpt = idx;
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('actionBtn').disabled = false;
+}
+
+// ════════════════════════════════════════════════════
+// ACTION HANDLER
+// ════════════════════════════════════════════════════
+function handleAction() {
+  if (!answered) {
+    submitAnswer();
+  } else {
+    nextQuestion();
+  }
+}
+
+function submitAnswer() {
+  if (selectedOpt === null) return;
+  answered = true;
+
+  const q = gameQuestions[currentIdx];
+  const chosen = q._options[selectedOpt];
+  const isCorrect = chosen.isCorrect;
+
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (q._options[i].isCorrect) btn.classList.add('correct');
+    else if (i === selectedOpt && !isCorrect) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedbackText');
+  if (isCorrect) {
+    score++;
+    fb.textContent = '✓ 정답입니다!';
+    fb.className = 'feedback-text correct';
+  } else {
+    fb.textContent = `✗ 오답! 정답: ${q._correct[0]}`;
+    fb.className = 'feedback-text wrong';
+    wrongList.push(q);
+  }
+
+  const actionBtn = document.getElementById('actionBtn');
+  actionBtn.textContent = currentIdx < gameQuestions.length - 1 ? '다음 문제 →' : '결과 보기 →';
+  actionBtn.className = 'action-btn next';
+}
+
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= gameQuestions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ════════════════════════════════════════════════════
+// RESULT
+// ════════════════════════════════════════════════════
+function showResult() {
+  showScreen('resultScreen');
+
+  const total = gameQuestions.length;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('scoreRing').style.setProperty('--pct', `${pct}%`);
+  document.getElementById('scoreText').textContent = `${pct}%`;
+  document.getElementById('rCorrect').textContent = score;
+  document.getElementById('rWrong').textContent = total - score;
+  document.getElementById('rTotal').textContent = total;
+
+  let title = '퀴즈 완료!';
+  let sub = '';
+  if (pct === 100) { title = '🎉 완벽한 점수!'; sub = '모든 문제를 맞혔습니다!'; }
+  else if (pct >= 80) { title = '👍 훌륭합니다!'; sub = `${total}문제 중 ${score}문제 정답`; }
+  else if (pct >= 60) { title = '📚 조금 더 공부해요!'; sub = `${total}문제 중 ${score}문제 정답`; }
+  else { title = '💪 다시 도전해봐요!'; sub = `${total}문제 중 ${score}문제 정답`; }
+
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSubtitle').textContent = sub;
+
+  // Review
+  const sec = document.getElementById('reviewSection');
+  sec.innerHTML = '';
+
+  if (wrongList.length === 0) {
+    sec.innerHTML = `<div class="all-correct-msg">🎊 오답이 없습니다! 완벽해요!</div>`;
+    return;
+  }
+
+  const titleEl = document.createElement('div');
+  titleEl.className = 'review-title';
+  titleEl.textContent = `틀린 문제 복기 (${wrongList.length}개)`;
+  sec.appendChild(titleEl);
+
+  wrongList.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'review-card';
+    card.innerHTML = `
+      <span class="review-tag wrong-tag">오답 ${i + 1}</span>
+      <div class="review-card-q">${q.q}</div>
+      <div class="review-answer">✓ 정답: ${q._correct[0]}</div>
+      <div class="review-explain">${q.explain}</div>
+      ${q.page !== '-' ? `<div class="review-page">📖 생성형 AI 활용과 실습 ${q.page}</div>` : ''}
+    `;
+    sec.appendChild(card);
+  });
+
+  // Scroll to top
+  document.getElementById('resultScreen').scrollTop = 0;
+}
+
+// ════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════
+function goHome() {
+  showScreen('homeScreen');
+}
+</script>
+</body>
+</html>
