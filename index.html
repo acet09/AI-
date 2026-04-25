@@ -769,7 +769,7 @@ const QUESTIONS = [
   ch: 'CH01', id: 'ch01_09',
   q: `다음 빈칸에 들어갈 단어로 알맞은 것을 고르시오.\n\n( A )은 인간의 뇌 신경망을 모방하여 만든 컴퓨팅 시스템을 의미한다.\n여러 층으로 이루어진 인공 뉴런인 ( B )들이 서로 연결되어 있으며, 데이터를 입력받아 처리하고 결과를 출력하는 구조로 이루어져 있다.`,
   correct: ['A: 인공신경망, B: 노드'],
-  wrong: ['A: 딥러닝, B: 레이어','A: 퍼셉트론, B: 가중치','A: 알고리즘, B: 뉴런','A: 트랜스포머, B: 행렬'],
+  wrong: ['A: 딥러닝, B: 레이어','A: 퍼셉트론, B: 가중치','A: 알고리즘, B: 뉴런','A: 트랜스포머, B: 행렬','A: 딥러닝, B: 노드','A: 머신러닝, B: 레이어'],
   page: 'P22',
   explain: '인공신경망(ANN)은 인간 뇌의 뉴런 구조를 모방합니다. 각 연결 단위를 노드(Node)라 하며, 여러 노드가 층(Layer)을 이루어 데이터를 처리합니다.'
 },
@@ -868,6 +868,46 @@ const QUESTIONS = [
   wrong: ['k-평균 클러스터링','밀도 기반 클러스터링','회귀','분류'],
   page: 'P31',
   explain: '주성분 분석(PCA)은 고차원 데이터를 저차원으로 압축하여 핵심 정보를 추출하는 차원 축소 기법입니다. 데이터 시각화나 노이즈 제거에 활용됩니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_add01',
+  q: `인공지능(AI)의 개념으로 옳은 것을 고르시오.`,
+  correct: ['인간의 지능을 컴퓨터로 구현하는 기술'],
+  wrong: ['컴퓨터가 스스로 하드웨어를 설계하는 기술','인터넷을 통해 데이터를 전송하는 기술','컴퓨터 그래픽을 처리하는 기술'],
+  page: 'P18',
+  explain: '인공지능(AI, Artificial Intelligence)은 인간의 학습, 추론, 문제해결, 지각, 언어이해 등 지적 능력을 컴퓨터로 구현하는 기술입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_add02',
+  q: `인공지능, 머신러닝, 딥러닝의 관계를 올바르게 나타낸 것은?`,
+  correct: ['인공지능 ⊃ 머신러닝 ⊃ 딥러닝'],
+  wrong: ['딥러닝 ⊃ 머신러닝 ⊃ 인공지능','머신러닝 ⊃ 인공지능 ⊃ 딥러닝','세 개념은 동등한 관계이다'],
+  page: 'P21',
+  explain: '인공지능이 가장 큰 개념이고, 그 안에 머신러닝이 포함되며, 머신러닝의 하위 분야로 딥러닝이 있습니다. 딥러닝은 인공신경망을 여러 층으로 쌓은 머신러닝 기법입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_add03',
+  q: `지도학습에서 사용되는 대표적인 알고리즘이 아닌 것을 고르시오.`,
+  correct: ['k-평균 클러스터링'],
+  wrong: ['의사결정 트리','선형 회귀','서포트 벡터 머신','랜덤 포레스트'],
+  page: 'P27',
+  explain: 'k-평균 클러스터링은 비지도학습의 군집화 알고리즘입니다. 의사결정 트리, 선형 회귀, SVM, 랜덤 포레스트는 모두 지도학습 알고리즘입니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_add04',
+  q: `다음 중 비지도학습에 해당하는 것을 고르시오.`,
+  correct: ['클러스터링'],
+  wrong: ['회귀','분류','강화학습','지도학습'],
+  page: 'P29',
+  explain: '비지도학습은 레이블(정답) 없이 데이터의 패턴을 스스로 찾습니다. 클러스터링이 대표적이며, 주성분 분석(PCA)도 비지도학습에 속합니다.'
+},
+{
+  ch: 'CH01', id: 'ch01_add05',
+  q: `딥러닝에서 입력층과 출력층 사이에 위치하며 데이터의 특징을 추출하는 층은?`,
+  correct: ['은닉층(Hidden Layer)'],
+  wrong: ['입력층','출력층','손실층','활성화층'],
+  page: 'P22',
+  explain: '은닉층(Hidden Layer)은 입력층과 출력층 사이에 위치하며 데이터의 복잡한 패턴과 특징을 추출합니다. 딥러닝은 이 은닉층을 여러 겹 쌓아 깊게(Deep) 만든 구조입니다.'
 },
 
 // ── CH02 ──────────────────────────────────────────
@@ -1000,6 +1040,38 @@ const QUESTIONS = [
   page: 'P61',
   explain: '대량의 원시 데이터로 높은 성능을 구현하는 것은 사전학습(Pre-training)의 상황입니다. 파인튜닝은 소량의 특화 데이터로 빠르게 특정 작업에 적응시킬 때 적합합니다.'
 },
+{
+  ch: 'CH02', id: 'ch02_add01',
+  q: `다음 중 LLM(대규모 언어 모델)의 예시로 옳지 않은 것을 고르시오.`,
+  correct: ['알파고(AlphaGo)'],
+  wrong: ['GPT-4','Claude','제미나이(Gemini)','라마(LLaMA)'],
+  page: 'P56',
+  explain: '알파고는 구글 딥마인드의 바둑 AI로, 자연어 처리 LLM이 아닌 강화학습 기반 게임 AI입니다. GPT-4, Claude, Gemini, LLaMA는 모두 대규모 언어 모델입니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_add02',
+  q: `트랜스포머 모델의 핵심 메커니즘으로, 문장에서 단어 간의 연관성을 계산하는 기술은?`,
+  correct: ['어텐션(Attention)'],
+  wrong: ['역전파(Backpropagation)','드롭아웃(Dropout)','배치 정규화','풀링(Pooling)'],
+  page: 'P43',
+  explain: '어텐션(Attention) 메커니즘은 문장 내 모든 단어 간의 관계를 동시에 계산하여 문맥을 파악합니다. "나는 배가 고프다"에서 배의 의미를 앞뒤 문맥으로 파악하는 방식입니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_add03',
+  q: `다음 중 생성형 AI가 만들어낼 수 있는 콘텐츠 유형으로 옳지 않은 것을 고르시오.`,
+  correct: ['물리적 제품 직접 제조'],
+  wrong: ['텍스트 및 글쓰기','이미지 생성','음악 작곡','코드 생성'],
+  page: 'P42',
+  explain: '생성형 AI는 텍스트, 이미지, 음악, 코드, 영상 등 디지털 콘텐츠를 생성할 수 있습니다. 그러나 물리적 제품을 직접 제조하는 것은 AI의 영역이 아닌 제조·로봇 기술의 영역입니다.'
+},
+{
+  ch: 'CH02', id: 'ch02_add04',
+  q: `다음 중 오픈AI(OpenAI)가 개발한 모델은 무엇인가?`,
+  correct: ['GPT-4'],
+  wrong: ['제미나이(Gemini)','클로드(Claude)','라마(LLaMA)','코파일럿(Copilot)'],
+  page: 'P56',
+  explain: 'GPT-4는 OpenAI가 개발한 대규모 언어 모델입니다. Gemini는 구글, Claude는 Anthropic, LLaMA는 Meta가 개발했습니다. Copilot은 Microsoft가 GPT를 기반으로 만든 서비스입니다.'
+},
 
 // ── CH03 ──────────────────────────────────────────
 {
@@ -1049,6 +1121,30 @@ const QUESTIONS = [
   wrong: ['스포티파이','오비어스','맥시스','뮤직LM'],
   page: 'P79',
   explain: 'AIVA(Artificial Intelligence Virtual Artist)는 클래식 음악 작곡에 특화된 생성형 AI입니다. 2016년 출시되었으며, 영화·게임·광고 음악 작곡에 활용됩니다.'
+},
+{
+  ch: 'CH03', id: 'ch03_add01',
+  q: `생성형 AI를 마케팅 분야에 활용한 사례로 적절하지 않은 것을 고르시오.`,
+  correct: ['제품의 물리적 품질 검사'],
+  wrong: ['광고 카피 자동 작성','소셜 미디어 콘텐츠 생성','개인 맞춤형 이메일 마케팅','브랜드 로고 이미지 생성'],
+  page: 'P78',
+  explain: '물리적 품질 검사는 센서·카메라 기반 머신비전 영역으로, 생성형 AI의 마케팅 활용 사례가 아닙니다. 나머지는 모두 텍스트/이미지 생성 AI가 실제로 활용되는 마케팅 사례입니다.'
+},
+{
+  ch: 'CH03', id: 'ch03_add02',
+  q: `GAN(생성적 적대 신경망)에서 가짜 데이터를 생성하는 역할을 담당하는 신경망은?`,
+  correct: ['생성자(Generator)'],
+  wrong: ['판별자(Discriminator)','인코더(Encoder)','디코더(Decoder)','분류기(Classifier)'],
+  page: '-',
+  explain: 'GAN은 생성자(Generator)와 판별자(Discriminator) 두 신경망이 경쟁하며 학습합니다. 생성자는 진짜처럼 보이는 가짜 데이터를 만들고, 판별자는 진짜/가짜를 구분합니다.'
+},
+{
+  ch: 'CH03', id: 'ch03_add03',
+  q: `딥페이크 기술의 부작용으로 가장 거리가 먼 것을 고르시오.`,
+  correct: ['데이터 저장 용량 절감'],
+  wrong: ['허위정보 및 가짜뉴스 확산','개인 명예훼손','보이스피싱 등 사기 범죄 악용','정치적 여론 조작'],
+  page: 'P81',
+  explain: '딥페이크의 주요 부작용은 허위정보 확산, 명예훼손, 사기 범죄, 여론 조작 등입니다. 데이터 저장 용량과는 관계가 없습니다.'
 },
 
 // ── CH04 ──────────────────────────────────────────
@@ -1137,6 +1233,38 @@ const QUESTIONS = [
   page: 'P119',
   explain: '의존성 문제는 AI에 과도하게 의존하여 인간의 비판적 사고력, 창의력, 판단력이 약화되는 현상입니다. 사회적 한계의 대표적 사례입니다.'
 },
+{
+  ch: 'CH04', id: 'ch04_add01',
+  q: `텍스트 생성 AI의 활용 사례로 적절하지 않은 것을 고르시오.`,
+  correct: ['소셜 미디어 게시물 자동 예약 게시'],
+  wrong: ['이메일 초안 자동 작성','블로그 포스트 생성','외국어 번역','법률 문서 초안 작성'],
+  page: 'P102',
+  explain: '자동 예약 게시는 Buffer, Hootsuite 같은 별도 스케줄링 도구가 필요합니다. 텍스트 생성 AI는 콘텐츠를 작성하지만, 플랫폼에 직접 게시하는 기능은 별도 도구의 영역입니다.'
+},
+{
+  ch: 'CH04', id: 'ch04_add02',
+  q: `다음 중 텍스트 생성 AI의 "정확성 문제"에 해당하는 사례는?`,
+  correct: ['존재하지 않는 논문을 사실처럼 인용한다'],
+  wrong: ['특정 인종에 편향된 답변을 생성한다','타인의 글을 무단으로 학습한다','반복적인 내용을 생성한다','일자리를 대체한다'],
+  page: 'P117',
+  explain: '정확성 문제(환각현상)는 AI가 없는 논문, 날짜, 사실을 자신 있게 생성하는 것입니다. 편향된 답변은 편향성, 무단 학습은 저작권 문제, 일자리 대체는 사회적 한계에 해당합니다.'
+},
+{
+  ch: 'CH04', id: 'ch04_add03',
+  q: `텍스트 생성 AI 중 Microsoft가 OpenAI와 협력하여 개발한 AI 서비스는?`,
+  correct: ['코파일럿(Copilot)'],
+  wrong: ['바드(Bard)','클로드(Claude)','라마(LLaMA)','HyperCLOVA'],
+  page: 'P107',
+  explain: 'Microsoft Copilot은 OpenAI의 GPT 모델을 기반으로 Microsoft가 개발한 AI 서비스입니다. Word, Excel, Teams 등 MS 제품에 통합되어 업무 생산성을 높이는 데 활용됩니다.'
+},
+{
+  ch: 'CH04', id: 'ch04_add04',
+  q: `텍스트 생성 AI를 올바르게 활용하기 위한 자세로 적절하지 않은 것을 고르시오.`,
+  correct: ['AI가 제공한 정보를 항상 사실로 신뢰한다'],
+  wrong: ['AI 출력 결과를 비판적으로 검토한다','중요한 정보는 출처를 직접 확인한다','AI를 보조 도구로 활용한다','저작권 및 윤리 기준을 준수한다'],
+  page: 'P119',
+  explain: 'AI가 제공하는 정보는 환각현상 등으로 오류가 있을 수 있습니다. 항상 비판적으로 검토하고 중요한 정보는 원본 출처를 직접 확인하는 습관이 필요합니다.'
+},
 
 // ── CH05 ──────────────────────────────────────────
 {
@@ -1186,6 +1314,46 @@ const QUESTIONS = [
   wrong: ['저작권 문제','편향성','환각현상','의존성 문제'],
   page: 'P147',
   explain: '제한된 창의성은 AI가 기존 학습 데이터의 패턴을 조합하여 이미지를 생성하기 때문에, 인간처럼 완전히 새로운 개념을 창조하는 데 한계가 있다는 것을 의미합니다.'
+},
+{
+  ch: 'CH05', id: 'ch05_add01',
+  q: `이미지 생성 AI로 고품질 이미지를 만들기 위해 가장 중요한 요소는?`,
+  correct: ['대량의 학습 데이터'],
+  wrong: ['빠른 인터넷 속도','고해상도 모니터','사용자의 예술적 감각','프린터 성능'],
+  page: 'P129',
+  explain: '이미지 생성 AI의 품질은 학습에 사용된 데이터의 양과 질에 크게 의존합니다. 더 많고 다양한 이미지 데이터로 학습할수록 더 정교하고 다양한 이미지를 생성할 수 있습니다.'
+},
+{
+  ch: 'CH05', id: 'ch05_add02',
+  q: `다음 중 이미지 생성 AI의 활용 사례로 가장 거리가 먼 것을 고르시오.`,
+  correct: ['실시간 날씨 데이터 수집'],
+  wrong: ['영화 특수효과 제작','게임 캐릭터 디자인','광고 이미지 제작','패션 디자인 시각화'],
+  page: 'P129',
+  explain: '실시간 날씨 데이터 수집은 기상 센서·위성 기술 영역으로 이미지 생성 AI와 관련이 없습니다. 나머지는 모두 이미지 생성 AI가 실제 활용되는 분야입니다.'
+},
+{
+  ch: 'CH05', id: 'ch05_add03',
+  q: `이미지 생성 AI에서 텍스트로 이미지를 생성하는 방식을 무엇이라 하는가?`,
+  correct: ['텍스트-이미지 생성(Text-to-Image)'],
+  wrong: ['이미지-텍스트 변환','GAN 학습','파인튜닝','클러스터링'],
+  page: 'P132',
+  explain: 'Text-to-Image는 텍스트 프롬프트를 입력하면 AI가 해당 내용의 이미지를 생성하는 방식입니다. DALL-E, 미드저니, 스테이블 디퓨전이 대표적인 Text-to-Image 모델입니다.'
+},
+{
+  ch: 'CH05', id: 'ch05_add04',
+  q: `이미지 생성 AI의 윤리적 문제로 적절하지 않은 것을 고르시오.`,
+  correct: ['이미지 생성 속도가 느리다'],
+  wrong: ['저작권 침해 가능성','딥페이크 악용','개인정보 침해','편향된 이미지 생성'],
+  page: 'P147',
+  explain: '생성 속도는 기술적 성능 문제이며 윤리적 문제가 아닙니다. 이미지 생성 AI의 윤리적 문제로는 저작권 침해, 딥페이크 악용, 개인정보 침해, 편향성 등이 있습니다.'
+},
+{
+  ch: 'CH05', id: 'ch05_add05',
+  q: `어도비(Adobe)가 자사 제품에 통합한 이미지 생성 AI 서비스는?`,
+  correct: ['어도비 파이어플라이(Firefly)'],
+  wrong: ['달리(DALL-E)','미드저니(Midjourney)','스테이블 디퓨전','딥 드림 제너레이터'],
+  page: 'P130',
+  explain: '어도비 파이어플라이(Adobe Firefly)는 어도비가 자체 개발한 이미지 생성 AI로, Photoshop, Illustrator 등 어도비 제품에 통합되어 있습니다. 저작권 문제를 최소화하기 위해 라이선스된 이미지로만 학습했습니다.'
 },
 
 ];
@@ -1269,6 +1437,11 @@ function showScreen(id) {
 // ════════════════════════════════════════════════════
 function startGame() {
   let pool = QUESTIONS.filter(q => !useSubjectFilter || selectedChapters.has(q.ch));
+  
+  // ✅ 테스트용 - ch01_01만 추출 (테스트 후 이 줄 삭제)
+  // pool = pool.filter(q => q.id === 'ch01_01');
+
+  
   if (pool.length === 0) { alert('선택된 챕터에 문제가 없습니다.'); return; }
   pool = useRandom ? shuffle(pool) : pool;
   const maxQ = useMax30 ? 30 : 10;
@@ -1281,32 +1454,39 @@ function startGame() {
   showScreen('quizScreen');
   renderQuestion();
 }
-
 function buildOptions(q) {
-  let correct, wrong;
+
+  // STEP 1: 정답 1개 선택
+  let pickedAnswer;
+  let wrongCandidates;
 
   if (q.type === 'random_correct') {
-    // Pick 1 random correct from pool
-    const pickedCorrect = shuffle(q.correctPool)[0];
-    correct = [pickedCorrect];
-    // Wrong: rest of correctPool (as wrong for this round) + wrongPool
-    const otherCorrects = q.correctPool.filter(x => x !== pickedCorrect);
-    const wrongPool = [...(q.wrongPool || []), ...otherCorrects];
-    wrong = shuffle(wrongPool).slice(0, 4);
+    const randomIdx = Math.floor(Math.random() * q.correctPool.length);
+    pickedAnswer = q.correctPool[randomIdx];
+    const remainCorrects = q.correctPool.filter((_, i) => i !== randomIdx);
+    wrongCandidates = [...(q.wrongPool || []), ...remainCorrects];
   } else {
-    correct = q.correct;
-    wrong = shuffle(q.wrong || []).slice(0, 4);
+    pickedAnswer = q.correct[0];
+    wrongCandidates = [...(q.wrong || [])];
   }
 
-  // Build shuffled options ensuring answer position varies
-  const allOptions = shuffle([...correct.map(c => ({ text: c, isCorrect: true })), ...wrong.map(w => ({ text: w, isCorrect: false }))]);
-  // Ensure max 5
-  const options = allOptions.slice(0, 5);
-  // If correct not in options (edge case), replace last
-  const hasCorrect = options.some(o => o.isCorrect);
-  if (!hasCorrect) { options[options.length - 1] = { text: correct[0], isCorrect: true }; shuffle(options); }
+  // STEP 2: 오답 4개 선택 후 1번 자리에 정답, 2~5번에 오답 배치
+  const wrong4 = wrongCandidates.slice(0, 4);
+  const options = [
+    { text: pickedAnswer, isCorrect: true  }, // 1번 = 정답
+    { text: wrong4[0],    isCorrect: false }, // 2번 = 오답
+    { text: wrong4[1],    isCorrect: false }, // 3번 = 오답
+    { text: wrong4[2],    isCorrect: false }, // 4번 = 오답
+    { text: wrong4[3],    isCorrect: false }, // 5번 = 오답
+  ];
 
-  return { ...q, _options: options, _correct: correct };
+  // STEP 3: 피셔-예이츠 셔플로 섞기
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+
+  return { ...q, _options: options, _correct: pickedAnswer };
 }
 
 // ════════════════════════════════════════════════════
@@ -1373,17 +1553,17 @@ function submitAnswer() {
   const btns = document.querySelectorAll('.option-btn');
   btns.forEach((btn, i) => {
     btn.disabled = true;
-    if (q._options[i].isCorrect) btn.classList.add('correct');
+    if (q._options[i].text === q._correct) btn.classList.add('correct');
     else if (i === selectedOpt && !isCorrect) btn.classList.add('wrong');
   });
 
-  const fb = document.getElementById('feedbackText');
+const fb = document.getElementById('feedbackText');
   if (isCorrect) {
     score++;
-    fb.textContent = '✓ 정답입니다!';
+    fb.innerHTML = `✓ 정답입니다! <br><span class="explain-text" style="border:1px solid; padding:5px; display:inline-block;">💡${q.explain}&nbsp;${q.page}</span>`;
     fb.className = 'feedback-text correct';
   } else {
-    fb.textContent = `✗ 오답! 정답: ${q._correct[0]}`;
+    fb.innerHTML = `✗ 오답! 정답: ${q._correct}<br><span class="explain-text" style="border:1px solid; padding:5px; display:inline-block;">💡${q.explain}&nbsp;${q.page}</span>`;
     fb.className = 'feedback-text wrong';
     wrongList.push(q);
   }
@@ -1447,7 +1627,7 @@ function showResult() {
     card.innerHTML = `
       <span class="review-tag wrong-tag">오답 ${i + 1}</span>
       <div class="review-card-q">${q.q}</div>
-      <div class="review-answer">✓ 정답: ${q._correct[0]}</div>
+      <div class="review-answer">✓ 정답: ${q._correct}</div>
       <div class="review-explain">${q.explain}</div>
       ${q.page !== '-' ? `<div class="review-page">📖 생성형 AI 활용과 실습 ${q.page}</div>` : ''}
     `;
